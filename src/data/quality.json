@@ -254,7 +254,11 @@
      "sd": 7.5,
      "ok": true
     }
-   ]
+   ],
+   "speed": {
+    "body": 60,
+    "compare": 24.6
+   }
   },
   {
    "version": "0.2.0",
@@ -515,7 +519,11 @@
      "sd": 7.5,
      "ok": true
     }
-   ]
+   ],
+   "speed": {
+    "body": 60,
+    "compare": 60
+   }
   }
  ],
  "photographs": {
