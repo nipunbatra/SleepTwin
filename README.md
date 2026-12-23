@@ -13,7 +13,16 @@ npm test         # physiology, geometry, sensors, scoring, exports
 npm run build    # static site in dist/
 ```
 
-The app is static and needs no backend or keys. To publish it, push to `main` and choose "GitHub Actions" under Settings, Pages. `vite.config.ts` uses a relative base, so any repository name works. Some hosts refuse `.glb` files; for those, run `node scripts/encode-model.mjs` after the build and the app loads the text copy instead.
+The app is static and needs no backend or keys. It is live at <https://nipunbatra.github.io/SleepTwin/>, served from the `gh-pages` branch; `scripts/publish.sh` builds and publishes. `vite.config.ts` uses a relative base, so any repository name works. Some hosts refuse `.glb` files; for those, run `node scripts/encode-model.mjs` after the build (it needs the uncompressed model in `work/`) and the app loads the text copy instead.
+
+## Versions
+
+Every version is rendered from the same viewpoints and measured. Results, before-and-after pictures, the changelog and the plans are on the [progress page](https://nipunbatra.github.io/SleepTwin/progress.html). To release:
+
+1. Make the change, raise `version` in `package.json`, and add an entry to `CHANGELOG.md`.
+2. If the anatomy changed, run `pipeline/run.sh`.
+3. `npm run quality` renders and measures the version.
+4. `npm test`, then `scripts/publish.sh`. The tests fail if the entry or the measurements are missing or out of date.
 
 ## What is in it
 

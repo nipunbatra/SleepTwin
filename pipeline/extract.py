@@ -21,6 +21,7 @@ want=re.compile(r"""^(
  (Left|Right)\ (atrium|ventricle)|Ascending\ aorta|Aortic\ arch|Thoracic\ aorta|Superior\ vena\ cava|Inferior\ vena\ cava.*|Pulmonary\ trunk|Bifurcation\ of\ pulmonary\ trunk|(Left|Right).*pulmonary.*|.*[pP]ulmonary\ (artery|vein|veins).*|
  .*[pP]hrenic\ nerve.*|Vagus\ nerve.*|Hypoglossal\ nerve.*|Glossopharyngeal\ nerve.*|
  White\ matter\ of\ spinal\ cord|.*[sS]pinal\ cord.*|Liver|.*segment\ of\ liver.*|Stomach|Oesophagus.*|Esophagus.*|.*sophag.*|
+ .*sulc(us|i).*|Septum\ pellucidum|Third\ ventricle|Fornix\.[lr]|
  Thyroid\ gland|Submandibular\ gland\.[lr]|Common\ carotid.*|Internal\ carotid\ artery.*
 )$""",re.X)
 bad=re.compile(r"\.(j|t|g|st|ol|or|el|er|i|s|o\d\w|e\d\w)$")

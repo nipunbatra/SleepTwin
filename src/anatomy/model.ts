@@ -1,7 +1,9 @@
 import * as THREE from 'three';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { AirwayShape, Lumen, LumenData, NZ, OPEN } from './airwayGeometry';
-import { sectionMaterial, tissueMaterial, TissueOpts, U } from './materials';
+import { depthMaterial, sectionMaterial, tissueMaterial, TissueOpts, U } from './materials';
+import { buildHair } from './hair';
+import { MeshoptDecoder } from 'three/examples/jsm/libs/meshopt_decoder.module.js';
 
 export interface PartMeta { id: string; label: string; group: string; kind: string; tissue: string | null; tris: number; c: [number, number, number] }
 export interface Part { meta: PartMeta; mesh: THREE.Mesh; mat: THREE.MeshPhysicalMaterial | THREE.MeshBasicMaterial; baseOpacity: number }
@@ -17,17 +19,17 @@ const S: Record<string, Partial<TissueOpts> & { color: number; tex: string }> = 
   thyroidc: { color: 0xb8cdd2, tex: 'cartilage' }, cricoid: { color: 0xb0c6cb, tex: 'cartilage' }, arytenoid: { color: 0xbfd0d3, tex: 'cartilage' }, vocal: { color: 0xe6d9cf, tex: 'muscle' },
   constrictor: { color: 0xb2564c, tex: 'muscle', side: THREE.DoubleSide }, tonsils: { color: 0xcf7f76, tex: 'mucosa', clear: 0.3 }, concha: { color: 0xcb7672, tex: 'mucosa', rough: 0.42, clear: 0.5 }, nasalmucosa: { color: 0xcf8580, tex: 'mucosa', rough: 0.45, clear: 0.4, side: THREE.DoubleSide }, nasalcart: { color: 0xb9ccd0, tex: 'cartilage', side: THREE.DoubleSide },
   velum: { color: 0xd3766f, tex: 'mucosa', rough: 0.42, clear: 0.45, side: THREE.DoubleSide }, uvula: { color: 0xd87a72, tex: 'mucosa', rough: 0.42, clear: 0.45, side: THREE.DoubleSide },
-  medulla: { color: 0xe8cf9c, tex: 'brain' }, pons: { color: 0xe3c48f, tex: 'brain' }, midbrain: { color: 0xdcbd8c, tex: 'brain' }, cerebellum: { color: 0xcfa399, tex: 'brain' }, cerebrum: { color: 0xdab6ab, tex: 'brain' }, cord: { color: 0xeadcb8, tex: 'plain' },
+  medulla: { color: 0xe8cf9c, tex: 'brain' }, pons: { color: 0xe3c48f, tex: 'brain' }, midbrain: { color: 0xdcbd8c, tex: 'brain' }, cerebellum: { color: 0xcfa399, tex: 'brain' }, cerebrum: { color: 0xe0b9ab, tex: 'brain', rough: 0.42, clear: 0.35 }, cord: { color: 0xeadcb8, tex: 'plain' },
   vagus: { color: 0xe8c14a, tex: 'plain' }, hypoglossal: { color: 0xe8c14a, tex: 'plain' }, phrenic: { color: 0xf0b323, tex: 'nerve' },
   ra: { color: 0xa24c55, tex: 'vessel' }, rv: { color: 0xb05047, tex: 'muscle' }, la: { color: 0xb4524c, tex: 'vessel' }, lv: { color: 0xa8433c, tex: 'muscle' }, aorta: { color: 0xc23b34, tex: 'vessel' }, vcava: { color: 0x4a6fa0, tex: 'vessel' }, pa: { color: 0x5579aa, tex: 'vessel' }, pv: { color: 0xc4463e, tex: 'vessel' },
   liver: { color: 0x8c4439, tex: 'vessel', rough: 0.4, clear: 0.3 }, stomach: { color: 0xc98d7c, tex: 'vessel', rough: 0.45, clear: 0.3 }, oesophagus: { color: 0xc48a7c, tex: 'muscle' },
   rectus: { color: 0xb0524a, tex: 'muscle' }, extobl: { color: 0xa84d45, tex: 'muscle' }, transversus: { color: 0x9c453e, tex: 'muscle' },
-  skinHead: { color: 0xd3a283, tex: 'skin', rough: 0.56, sheen: 0.12 }, skinBody: { color: 0xd3a283, tex: 'skin', rough: 0.56, sheen: 0.12 }, ears: { color: 0xd3a283, tex: 'skin', rough: 0.56, side: THREE.DoubleSide },
-  shirt: { color: 0x6f8596, tex: 'shirt', rough: 0.95, side: THREE.DoubleSide },
-  blanketSupine: { color: 0xbfc6cc, tex: 'cloth', rough: 0.95, side: THREE.DoubleSide }, blanketSide: { color: 0xbfc6cc, tex: 'cloth', rough: 0.95, side: THREE.DoubleSide }, pillowSupine: { color: 0xf0f0ee, tex: 'cloth', rough: 0.95 }, pillowSide: { color: 0xf0f0ee, tex: 'cloth', rough: 0.95 },
+  skinHead: { color: 0xd2a184, tex: 'skin', rough: 0.5 },
+  shirt: { color: 0x647585, tex: 'shirt', rough: 0.93, side: THREE.DoubleSide, sheen: 0.5, sheenColor: 0x8fa3b8 }, collar: { color: 0x5b6c79, tex: 'rib', rough: 0.93, sheen: 0.5, sheenColor: 0x8fa3b8 },
+  blanketSupine: { color: 0xa89c8a, tex: 'cloth', rough: 0.96, side: THREE.DoubleSide, sheen: 0.6, sheenColor: 0xd8cdbb }, blanketSide: { color: 0xa89c8a, tex: 'cloth', rough: 0.96, side: THREE.DoubleSide, sheen: 0.6, sheenColor: 0xd8cdbb }, pillowSupine: { color: 0xdbd9d3, tex: 'linen', rough: 0.9 }, pillowSide: { color: 0xdbd9d3, tex: 'linen', rough: 0.9 }, sheetSupine: { color: 0xcfcdc7, tex: 'linen', rough: 0.9, side: THREE.DoubleSide }, sheetSide: { color: 0xcfcdc7, tex: 'linen', rough: 0.9, side: THREE.DoubleSide },
 };
 const SEC: Record<string, [number, number]> = { // colour, pattern
-  back: [0xa85a55, 9], skin: [0xd09a80, 8], fat: [0xefdcb8, 4], muscle: [0xb9635a, 3], muscle2: [0xb4574d, 3], brain: [0xdcbcb1, 5], white: [0xf2e8dd, 7], grey: [0xc9a79c, 7], cerebellum: [0xcd9f93, 5], cord: [0xe6c98c, 7], stem: [0xead2a0, 7], csf: [0xc9dde8, 0],
+  back: [0xa85a55, 9], skin: [0xd09a80, 8], fat: [0xefdcb8, 4], muscle: [0xb9635a, 3], muscle2: [0xb4574d, 3], brain: [0xa0746b, 0], white: [0xf2e8dd, 7], grey: [0xc9a79c, 7], cerebellum: [0xcd9f93, 5], cord: [0xe6c98c, 7], stem: [0xead2a0, 7], csf: [0xc9dde8, 0],
   bone: [0xf6f0e0, 1], air: [0x2a2224, 0], tooth: [0xfbf9f2, 0], cart: [0xb7cfd7, 7], disc: [0xc3d1cd, 7], oes: [0xc58a7d, 6], gland: [0xc88f80, 4], tongue: [0xc55f57, 6], gg: [0xb04d46, 2], epi: [0xe3c27c, 6], velum: [0xd57a71, 6],
 };
 
@@ -44,18 +46,20 @@ export class AnatomyModel {
   async load(base: string, onProgress: (f: number) => void) {
     const [json, glb] = await Promise.all([fetch(base + 'anatomy.json').then(r => r.json()), loadModel(base, onProgress)]);
     this.lumen = new Lumen(json.lumen as LumenData); this.lumen.tables(OPEN, this.A, this.G); for (let i = 0; i < NZ; i++) U.uAG.value[i].fromArray(this.G, i * 4);
-    const g = await new GLTFLoader().parseAsync(glb, ''); const metas = new Map<string, PartMeta>((json.parts as PartMeta[]).map(p => [p.id, p])); const v = new V3();
+    const g = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(glb, ''); const metas = new Map<string, PartMeta>((json.parts as PartMeta[]).map(p => [p.id, p])); const v = new V3();
     const meshes: THREE.Mesh[] = []; g.scene.updateMatrixWorld(true); g.scene.traverse(o => { if ((o as THREE.Mesh).isMesh) meshes.push(o as THREE.Mesh); });
     for (const m of meshes) {
       const meta = metas.get(m.name)!; const src = m.geometry, P = src.getAttribute('position'), pos = new Float32Array(P.count * 3);
       for (let i = 0; i < P.count; i++) { v.fromBufferAttribute(P as THREE.BufferAttribute, i).applyMatrix4(m.matrixWorld); v.toArray(pos, i * 3); }
-      const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geo.setAttribute('normal', src.getAttribute('normal')); geo.setAttribute('aAo', src.getAttribute('color')); geo.setIndex(src.index);
+      const geo = new THREE.BufferGeometry(); geo.setAttribute('position', new THREE.BufferAttribute(pos, 3)); geo.setAttribute('normal', src.getAttribute('normal')); geo.setAttribute('aAo', src.getAttribute('color')); geo.setIndex(src.index); if (src.getAttribute('uv')) geo.setAttribute('uv', src.getAttribute('uv'));
       let mat: Part['mat'];
       if (meta.group === 'section') { const c = SEC[meta.tissue!] ?? SEC.fat; mat = sectionMaterial(c[0], meta.kind, c[1]); }
       else { const s = S[meta.id] ?? { color: 0xcccccc, tex: 'plain' }; mat = tissueMaterial({ kind: meta.kind, ...s } as TissueOpts); }
       const mesh = new THREE.Mesh(geo, mat); mesh.name = meta.id; mesh.frustumCulled = false; mesh.userData.part = meta.id; if (meta.group === 'section') mesh.renderOrder = 1 + +meta.id.slice(3);
+      if (meta.group !== 'section') { mesh.castShadow = !meta.id.startsWith('sheet'); mesh.receiveShadow = true; mesh.customDepthMaterial = depthMaterial(meta.kind); }
       this.parts.set(meta.id, { meta, mesh, mat, baseOpacity: 1 }); this.root.add(mesh);
     }
+    const hair = buildHair(this.parts.get('skinHead')!.mesh.geometry, U); this.parts.set('hair', { meta: { id: 'hair', label: 'Hair', group: 'skin', kind: 'skin', tissue: null, tris: 0, c: [0, 0, 1.68] }, mesh: hair, mat: hair.material as THREE.MeshPhysicalMaterial, baseOpacity: 1 }); this.root.add(hair);
     this.buildLumen(); this.particles = new Particles(this.lumen); this.root.add(this.particles.mesh);
   }
   private buildLumen() {
@@ -73,7 +77,9 @@ export class AnatomyModel {
     this.lumenMesh = new THREE.Mesh(geo, mat); this.lumenMesh.frustumCulled = false; this.lumenMesh.name = 'lumen'; this.root.add(this.lumenMesh);
     this.parts.set('lumen', { meta: { id: 'lumen', label: 'Pharyngeal lumen (mucosal surface)', group: 'upper airway', kind: 'static', tissue: null, tris: idx.length / 3, c: [0, -0.015, 1.52] }, mesh: this.lumenMesh, mat, baseOpacity: 1 }); this.updateLumen(OPEN);
   }
+  private last = '';
   private updateLumen(s: AirwayShape) {
+    const key = [s.av, s.ao, s.ah, s.lat, s.tongue, s.palate, s.advance].map(v => v.toFixed(3)).join(); if (key === this.last) return; this.last = key; // three open airways share one mesh update
     const N = 56, n = this.stations.length, tmp = new Float32Array(N * 2), P = this.lumenPos;
     for (let i = 0; i < n; i++) { this.lumen.section(this.stations[i], s, N, tmp); for (let j = 0; j < N; j++) { const k = (i * N + j) * 3; P[k] = tmp[j * 2]; P[k + 1] = tmp[j * 2 + 1]; P[k + 2] = this.stations[i]; } }
     const nr = this.lumenMesh.geometry.getAttribute('normal') as THREE.BufferAttribute, Q = nr.array as Float32Array; // inward normals by central differences on the grid
@@ -102,9 +108,9 @@ export class AnatomyModel {
 /** Some hosts do not serve .glb files. There, a base64 copy in anatomy.b64.json (made by scripts/encode-model.mjs) is used. */
 async function loadModel(base: string, on: (f: number) => void): Promise<ArrayBuffer> {
   try { return await fetchBytes(base + 'anatomy.glb', on); } catch { /* try the text copy */ }
-  const t = new TextDecoder().decode(await fetchBytes(base + 'anatomy.b64.json', on, 12_400_000)), b = atob(JSON.parse(t).glb), o = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) o[i] = b.charCodeAt(i); return o.buffer;
+  const t = new TextDecoder().decode(await fetchBytes(base + 'anatomy.b64.json', on, 12_400_000)), b = atob(JSON.parse(t).gz), o = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) o[i] = b.charCodeAt(i); return new Response(new Blob([o]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
 }
-async function fetchBytes(url: string, on: (f: number) => void, size = 9_300_000): Promise<ArrayBuffer> {
+async function fetchBytes(url: string, on: (f: number) => void, size = 8_700_000): Promise<ArrayBuffer> {
   const r = await fetch(url); if (!r.ok) throw new Error(`${url}: ${r.status}`); if (!r.body) return r.arrayBuffer(); const rd = r.body.getReader(), ch: Uint8Array[] = []; let n = 0; const tot = +(r.headers.get('content-length') ?? 0) || size;
   for (;;) { const { done, value } = await rd.read(); if (done) break; ch.push(value); n += value.length; on(Math.min(1, n / tot)); } const o = new Uint8Array(n); let k = 0; for (const c of ch) { o.set(c, k); k += c.length; } return o.buffer;
 }
@@ -115,7 +121,7 @@ async function fetchBytes(url: string, on: (f: number) => void, size = 9_300_000
  */
 export class Particles {
   mesh: THREE.InstancedMesh; private paths: THREE.CatmullRomCurve3[] = []; private meta: { path: number; s: number; u: number; v: number }[] = []; private M = new THREE.Matrix4(); private q = new THREE.Quaternion(); private oralPath: THREE.CatmullRomCurve3;
-  private lens: number[] = []; planar = false; private c = new THREE.Color(); static N = 420;
+  private lens: number[] = []; private table: Float32Array[] = []; static K = 640; planar = false; private c = new THREE.Color(); static N = 420;
   constructor(l: Lumen) {
     const trunk: THREE.Vector3[] = [[0, -0.1010, 1.5400], [0, -0.0985, 1.5520], [0, -0.0900, 1.5610], [0, -0.0740, 1.5670], [0, -0.0560, 1.5690], [0, -0.0400, 1.5700], [0, -0.0270, 1.5650]].map(p => new V3(p[0], p[1], p[2]));
     const oral: THREE.Vector3[] = [[0, -0.108, 1.5275], [0, -0.092, 1.5280], [0, -0.078, 1.5360], [0, -0.060, 1.5425], [0, -0.042, 1.5425], [0, -0.028, 1.5350]].map(p => new V3(p[0], p[1], p[2]));
@@ -128,7 +134,7 @@ export class Particles {
     ];
     for (const b of br) this.paths.push(new THREE.CatmullRomCurve3([...trunk, ...down, ...b.map(p => new V3(p[0], p[1], p[2]))], false, 'centripetal'));
     this.oralPath = new THREE.CatmullRomCurve3([...oral, ...down.slice(3), ...br[4].map(p => new V3(p[0], p[1], p[2]))], false, 'centripetal');
-    this.paths.push(this.oralPath); this.paths.forEach(p => { p.arcLengthDivisions = 300; this.lens.push(p.getLength()); });
+    this.paths.push(this.oralPath); const a = new V3(), b = new V3(); this.paths.forEach(p => { p.arcLengthDivisions = 300; this.lens.push(p.getLength()); const t = new Float32Array((Particles.K + 1) * 6); for (let k = 0; k <= Particles.K; k++) { p.getPointAt(k / Particles.K, a); p.getTangentAt(k / Particles.K, b); t.set([a.x, a.y, a.z, b.x, b.y, b.z], k * 6); } this.table.push(t); });
     const g = new THREE.SphereGeometry(1, 8, 6), m = new THREE.MeshBasicMaterial({ transparent: true, opacity: 0.95, toneMapped: false, depthWrite: false });
     this.mesh = new THREE.InstancedMesh(g, m, Particles.N); this.mesh.frustumCulled = false; this.mesh.renderOrder = 90; this.mesh.name = 'flow'; let h = 1; const r = () => { h = Math.imul(h ^ (h >>> 15), 0x2c1b3c6d) + 0x9e3779b9 | 0; h = Math.imul(h ^ (h >>> 12), 0x297a2d39); return ((h ^ (h >>> 15)) >>> 0) / 4294967296; };
     for (let i = 0; i < Particles.N; i++) this.meta.push({ path: i % 12, s: r(), u: r() * 1.5 - 0.75, v: r() * 1.4 - 0.7 }); this.mesh.setColorAt(0, new THREE.Color(1, 1, 1));
@@ -137,8 +143,8 @@ export class Particles {
     const Z = new V3(0, 0, 1), P = new V3(), T = new V3(), nOral = Math.round(Particles.N * Math.min(0.85, b.oral)), sp = Math.min(1, Math.abs(b.flow) / 0.45), insp = b.flow >= 0;
     const cin = [0.13, 0.47, 0.92], cex = [0.93, 0.42, 0.20];
     for (let i = 0; i < Particles.N; i++) {
-      const m = this.meta[i], pi = i >= Particles.N - nOral ? 12 : m.path, path = this.paths[pi], L = this.lens[pi];
-      let s = (m.s + b.vol * 0.62 / (L / 0.40)) % 1; if (s < 0) s += 1; path.getPointAt(s, P); path.getTangentAt(s, T);
+      const m = this.meta[i], pi = i >= Particles.N - nOral ? 12 : m.path, tb = this.table[pi], L = this.lens[pi];
+      let s = (m.s + b.vol * 0.62 / (L / 0.40)) % 1; if (s < 0) s += 1; const kf = s * Particles.K, k0 = Math.min(Particles.K - 1, kf | 0) * 6, fr = kf - k0 / 6, at = (j: number) => tb[k0 + j] * (1 - fr) + tb[k0 + 6 + j] * fr; P.set(at(0), at(1), at(2)); T.set(at(3), at(4), at(5)).normalize();
       let half = 0.0032, w = 0.004, sq = 1; const z = P.z;
       if (z < 1.558 && z > 1.366 && P.y > -0.03 + 0 * z) { const g = l.pos(z) - l.ant(z), f = l.factors(z, b.shape), d = z > 1.519 ? l.dVelum(z, b.shape) : l.dAnt(z, b.shape); const c = (l.ant(z) + d + l.pos(z)) / 2; half = Math.max(0, (g - d) / 2 - 0.0011); w = Math.max(0, l.half(z) * f.lat - 0.0012); sq = Math.min(1, half / 0.0016); if (z > 1.4) P.y = c; }
       else if (z >= 1.558) { half = 0.0125 * Math.max(0.15, 1 - ((P.y + 0.058) / 0.045) ** 2); w = 0.004; }

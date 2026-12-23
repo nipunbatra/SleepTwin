@@ -1,6 +1,6 @@
 {
   "name": "sleeptwin",
-  "version": "0.1.0",
+  "version": "0.2.0",
   "description": "Interactive 3D simulation of sleep apnea and respiratory physiology. Educational; not clinically validated.",
   "type": "module",
   "license": "MIT",
@@ -9,7 +9,8 @@
     "typecheck": "tsc --noEmit",
     "build": "tsc --noEmit && vite build",
     "preview": "vite preview",
-    "test": "vitest run"
+    "test": "vitest run",
+    "quality": "npm run build && python3 scripts/quality/measure.py"
   },
   "dependencies": {
     "fflate": "^0.8.4",
@@ -18,6 +19,8 @@
   "devDependencies": {
     "@types/node": "^26.6.12",
     "@types/three": "^0.188.0",
+    "meshoptimizer": "^1.3.0",
+    "tsx": "^4.23.16",
     "typescript": "^7.1.2",
     "vite": "^8.4.5",
     "vitest": "^5.1.2"

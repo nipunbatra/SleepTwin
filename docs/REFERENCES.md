@@ -25,3 +25,7 @@ Each entry states how the source was checked while building the application.
 21. McSharry PE, et al. A dynamical model for generating synthetic electrocardiogram signals. IEEE Trans Biomed Eng 2003;50(3):289-294.  *(bibliographic record only, not opened)*
 22. Mitsuhashi N, et al. BodyParts3D: 3D structure database for anatomical concepts. Nucleic Acids Res 2009;37:D782-D785. <https://doi.org/10.1093/nar/gkn613> *(bibliographic record only, not opened)*
 23. Kervyn G, et al. Z-Anatomy, the libre 3D atlas of anatomy. CC BY-SA 4.0. <https://github.com/Z-Anatomy/Models-of-human-anatomy> *(page read)*
+24. Daniel MM, et al. Pharyngeal dimensions in healthy men and women. Clinics 2007;62(1):5-10. <https://doi.org/10.1590/S1807-59322007000100002> *(abstract or excerpt read)*
+25. Boussuges A, et al. Diaphragmatic motion studied by M-mode ultrasonography: methods, reproducibility, and normal values. Chest 2009;135(2):391-400. <https://pubmed.ncbi.nlm.nih.gov/19017880/> *(abstract or excerpt read)*
+26. Physiology, Tidal Volume. StatPearls, NCBI Bookshelf NBK482502. <https://www.ncbi.nlm.nih.gov/books/NBK482502/> *(abstract or excerpt read)*
+27. Cheyne-Stokes Respirations. StatPearls, NCBI Bookshelf NBK448165. <https://www.ncbi.nlm.nih.gov/books/NBK448165> *(abstract or excerpt read)*

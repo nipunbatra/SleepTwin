@@ -1,7 +1,7 @@
 import { Viewport } from '../anatomy/stage';
 import { G, VIEWS, ViewId } from '../anatomy/views';
 import { alveolus, crossSections, feedbackLoop, Panel } from '../ui/panels';
-import { check, h, nid, seg, select, slider } from '../ui/dom';
+import { check, h, isDark, nid, saveFile, seg, select, slider } from '../ui/dom';
 import { App, bodyState, chan, makeSim, Page, phase, Sim, stripEvents, ui } from '../ui/sim';
 import { Strip } from '../ui/strip';
 import { cite } from '../content/references';
@@ -60,7 +60,8 @@ export function explorePage(app: App): Page {
     Posture: h('div', null, h('p', { class: 'note' }, 'These controls change the pose of the model and how motion is drawn. They do not change the simulated physiology.'), slider({ id: 'x-ext', label: 'Head tilt', min: -25, max: 30, step: 1, value: 0, fmt: v => (v < 0 ? `${-v}° chin down` : v ? `${v}° chin up` : 'neutral'), on: v => (ui.ext = v * Math.PI / 180) }), slider({ id: 'x-yaw', label: 'Head turn', min: -60, max: 60, step: 1, value: 0, fmt: v => v + '°', on: v => (ui.yaw = v * Math.PI / 180) }), slider({ id: 'x-exag', label: 'Drawn chest motion', min: 0.5, max: 3, step: 0.1, value: 1.5, fmt: v => '×' + v.toFixed(1), on: v => (ui.exaggeration = v) }), h('p', { class: 'note' }, 'Chest and diaphragm motion is enlarged 1.5 times by default so that quiet breathing is visible.')),
   };
   const side = h('div', { class: 'tabbody' }, tabs.Guide), tabSeg = seg('Panel', Object.keys(tabs).map(k => [k, k]), 'Guide', v => { side.replaceChildren(tabs[v]); if (v === 'Structures') partsList(); }), laySeg = seg('Layout', [['1', 'One view'], ['2', 'Two'], ['4', 'Four']], '1', v => buildCells(+v)); tabSeg.classList.add('tabs');
+  const shot = h('button', { type: 'button', class: 'btn shot', on: { click: async () => { const p = cells.find(c => c.port)?.port; if (!p) return; shot.disabled = true; const b = await app.stage.still(p, isDark()); if (b) await saveFile(`sleeptwin-${p.def.id}-${app.clock.t.toFixed(0)}s.png`, new Uint8Array(await b.arrayBuffer()), 'image/png'); shot.disabled = false; } } }, 'Save image') as HTMLButtonElement;
   const ids: SignalId[] = ['flow', 'thorax', 'abdomen', 'spo2'], strip = new Strip({ label: 'Signals', window: 60, chans: ids.map(i => chan(() => sim, i)), events: () => stripEvents(sim), onSeek: t => app.clock.seek(t), axis: true });
-  const el = h('div', { class: 'page split' }, h('div', { class: 'mainc' }, h('div', { class: 'bar1' }, laySeg, caption), stageEl, strip.el), h('aside', { class: 'side' }, tabSeg, side)); let n = 0;
+  const el = h('div', { class: 'page split' }, h('div', { class: 'mainc' }, h('div', { class: 'bar1' }, laySeg, caption, shot), stageEl, strip.el), h('aside', { class: 'side' }, tabSeg, side)); let n = 0;
   return { el, sim: () => sim, show: (arg?: any) => { if (arg?.sim) { sim = arg.sim; summary.textContent = ''; } app.clock.duration = 180; if (app.clock.t > 180) app.clock.t = 16; app.stage.mount(stageEl, []); buildCells(layout); if (arg?.view) setCell(0, arg.view); rebuild(true); if (guideOn < 0) guide.querySelector('li')?.classList.add('on'); }, hide: () => { choose(); app.stage.unmount(); }, frame: t => { strip.draw(t); const b = st(); for (const c of cells) c.panel?.frame(sim, b, t); if (n++ % 6 === 0) { const p = phase(sim, t); if (caption.textContent !== p) caption.textContent = p; } } };
 }

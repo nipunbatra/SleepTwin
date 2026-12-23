@@ -8,3 +8,4 @@ embreex
 fast-simplification
 rtree
 networkx
+open3d

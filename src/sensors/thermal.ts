@@ -53,7 +53,7 @@ void main(){
   float K=273.15, Ta=pow(eps*pow(T+K,4.)+(1.-eps)*pow(uAmb+K,4.),.25)-K;
   gl_FragColor=uPass==0? vec4(Ta,wn*eps,wl*eps,wm*eps) : vec4(lab,cosv,0.,1.);
 }`;
-const PART: Record<string, number> = { skinHead: 0, ears: 1, skinBody: 1, shirt: 2, blanketSupine: 3, blanketSide: 3, pillowSupine: 4, pillowSide: 4 };
+const PART: Record<string, number> = { skinHead: 0, shirt: 2, collar: 2, blanketSupine: 3, blanketSide: 3, pillowSupine: 4, pillowSide: 4 };
 export class ThermalCamera {
   private mats = new Map<string, THREE.ShaderMaterial>(); private rt?: THREE.WebGLRenderTarget; cam = new THREE.PerspectiveCamera(42, 4 / 3, 0.05, 6);
   private env = { uAmb: { value: 23 }, uOcc: { value: 0 }, uOral: { value: 0 }, uPass: { value: 0 } }; private scene = new THREE.Scene(); cache?: Basis;

@@ -24,6 +24,10 @@ export const REFS: Ref[] = [
   { id: 'mcsharry', text: 'McSharry PE, et al. A dynamical model for generating synthetic electrocardiogram signals. IEEE Trans Biomed Eng 2003;50(3):289-294.', read: 'record' },
   { id: 'bp3d', text: 'Mitsuhashi N, et al. BodyParts3D: 3D structure database for anatomical concepts. Nucleic Acids Res 2009;37:D782-D785.', url: 'https://doi.org/10.1093/nar/gkn613', read: 'record' },
   { id: 'zanat', text: 'Kervyn G, et al. Z-Anatomy, the libre 3D atlas of anatomy. CC BY-SA 4.0.', url: 'https://github.com/Z-Anatomy/Models-of-human-anatomy', read: 'page' },
+  { id: 'daniel', text: 'Daniel MM, et al. Pharyngeal dimensions in healthy men and women. Clinics 2007;62(1):5-10.', url: 'https://doi.org/10.1590/S1807-59322007000100002', read: 'excerpt' },
+  { id: 'boussuges', text: 'Boussuges A, et al. Diaphragmatic motion studied by M-mode ultrasonography: methods, reproducibility, and normal values. Chest 2009;135(2):391-400.', url: 'https://pubmed.ncbi.nlm.nih.gov/19017880/', read: 'excerpt' },
+  { id: 'tidal', text: 'Physiology, Tidal Volume. StatPearls, NCBI Bookshelf NBK482502.', url: 'https://www.ncbi.nlm.nih.gov/books/NBK482502/', read: 'excerpt' },
+  { id: 'csrsp', text: 'Cheyne-Stokes Respirations. StatPearls, NCBI Bookshelf NBK448165.', url: 'https://www.ncbi.nlm.nih.gov/books/NBK448165', read: 'excerpt' },
 ];
 export const refNo = (id: string) => REFS.findIndex(r => r.id === id) + 1;
 export const cite = (...ids: string[]) => `<span class="cite">${ids.map(i => `<a href="#method" data-ref="${i}">${refNo(i)}</a>`).join(', ')}</span>`;

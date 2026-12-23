@@ -1,0 +1,606 @@
+{
+ "versions": [
+  {
+   "version": "0.1.0",
+   "date": "2026-12-23",
+   "source": "06f477d840f93627",
+   "image": {
+    "distance": 1.9,
+    "slope": 1.46,
+    "flat": 73.0,
+    "contrast": 47.72,
+    "colour": 27.6,
+    "range": 151.5
+   },
+   "views": {
+    "body": {
+     "triangles": 91618,
+     "calls": 7,
+     "distance": 2.16,
+     "slope": 1.44,
+     "flat": 72.0,
+     "contrast": 51.81,
+     "colour": 23.64,
+     "range": 152.0
+    },
+    "room": {
+     "triangles": 91618,
+     "calls": 7,
+     "distance": 2.7,
+     "slope": 1.47,
+     "flat": 76.17,
+     "contrast": 42.25,
+     "colour": 10.56,
+     "range": 151.0
+    },
+    "portrait": {
+     "triangles": 91618,
+     "calls": 7,
+     "distance": 1.64,
+     "slope": 1.45,
+     "flat": 56.0,
+     "contrast": 47.82,
+     "colour": 40.14,
+     "range": 166.0
+    },
+    "shirt": {
+     "triangles": 91618,
+     "calls": 7,
+     "distance": 1.63,
+     "slope": 1.47,
+     "flat": 74.0,
+     "contrast": 47.61,
+     "colour": 31.56,
+     "range": 128.0
+    },
+    "side": {
+     "triangles": 91146,
+     "calls": 7,
+     "blank": true
+    },
+    "sagittal": {
+     "triangles": 129368,
+     "calls": 58
+    },
+    "closeup": {
+     "triangles": 129368,
+     "calls": 58
+    },
+    "endoscopic": {
+     "triangles": 15904,
+     "calls": 1
+    },
+    "chest": {
+     "triangles": 254261,
+     "calls": 27
+    },
+    "transparent": {
+     "triangles": 466677,
+     "calls": 49
+    }
+   },
+   "geometry": {
+    "triangles": 643027,
+    "parts": 122,
+    "drawn": 91618,
+    "calls": 7
+   },
+   "download": 9.52,
+   "tests": {
+    "passed": 43,
+    "of": 43
+   },
+   "model": [
+    {
+     "name": "Tidal volume",
+     "value": 465.47,
+     "unit": "mL",
+     "range": [
+      400,
+      600
+     ],
+     "ref": "tidal",
+     "ok": true
+    },
+    {
+     "name": "Breathing rate",
+     "value": 13.72,
+     "unit": "per minute",
+     "range": [
+      12,
+      20
+     ],
+     "ref": "textbook",
+     "ok": true
+    },
+    {
+     "name": "Arterial CO₂",
+     "value": 40.7,
+     "unit": "mmHg",
+     "range": [
+      35,
+      45
+     ],
+     "ref": "textbook",
+     "ok": true
+    },
+    {
+     "name": "Oxygen saturation",
+     "value": 97.18,
+     "unit": "%",
+     "range": [
+      95,
+      100
+     ],
+     "ref": "textbook",
+     "ok": true
+    },
+    {
+     "name": "Diaphragm movement, quiet breathing",
+     "value": 14.12,
+     "unit": "mm",
+     "range": [
+      10,
+      25
+     ],
+     "ref": "boussuges",
+     "ok": true
+    },
+    {
+     "name": "Cheyne-Stokes cycle length",
+     "value": 60.75,
+     "unit": "s",
+     "range": [
+      45,
+      90
+     ],
+     "ref": "csrsp",
+     "ok": true
+    }
+   ],
+   "deviation": {
+    "Skull and jaw": 0.276,
+    "Cervical spine": 0.152,
+    "Ribs": 0.227,
+    "Lungs": 0.057,
+    "Diaphragm": 0.108,
+    "Tongue": 0.105,
+    "Epiglottis": 0.0,
+    "Larynx cartilages": 0.0,
+    "Heart": 0.073
+   },
+   "anatomy": [
+    {
+     "name": "Soft palate length",
+     "value": 43.5,
+     "mean": 38.0,
+     "sd": 2.6,
+     "ok": false
+    },
+    {
+     "name": "Soft palate thickness",
+     "value": 9.0,
+     "mean": 9.9,
+     "sd": 0.7,
+     "ok": true
+    },
+    {
+     "name": "Tongue length",
+     "value": 56.3,
+     "mean": 75.0,
+     "sd": 4.8,
+     "ok": false
+    },
+    {
+     "name": "Tongue width",
+     "value": 33.7,
+     "mean": 45.5,
+     "sd": 4.0,
+     "ok": false
+    },
+    {
+     "name": "Hyoid to hard palate",
+     "value": 50.1,
+     "mean": 65.0,
+     "sd": 7.6,
+     "ok": true
+    },
+    {
+     "name": "Hyoid to pharyngeal wall",
+     "value": 24.4,
+     "mean": 28.9,
+     "sd": 3.4,
+     "ok": true
+    },
+    {
+     "name": "Airway depth behind the palate",
+     "value": 10.0,
+     "mean": 8.6,
+     "sd": 2.0,
+     "ok": true
+    },
+    {
+     "name": "Airway depth at the uvula",
+     "value": 7.1,
+     "mean": 5.6,
+     "sd": 1.5,
+     "ok": true
+    },
+    {
+     "name": "Airway depth behind the tongue",
+     "value": 10.9,
+     "mean": 12.0,
+     "sd": 2.5,
+     "ok": true
+    },
+    {
+     "name": "Airway width behind the palate",
+     "value": 24.0,
+     "mean": 19.7,
+     "sd": 2.7,
+     "ok": true
+    },
+    {
+     "name": "Airway width at the uvula",
+     "value": 23.1,
+     "mean": 17.9,
+     "sd": 5.4,
+     "ok": true
+    },
+    {
+     "name": "Airway width behind the tongue",
+     "value": 24.6,
+     "mean": 22.1,
+     "sd": 7.5,
+     "ok": true
+    }
+   ]
+  },
+  {
+   "version": "0.2.0",
+   "date": "2026-12-23",
+   "source": "4cfb80091f2bfefe",
+   "image": {
+    "distance": 1.18,
+    "slope": 1.46,
+    "flat": 17.17,
+    "contrast": 55.55,
+    "colour": 31.63,
+    "range": 188.0
+   },
+   "views": {
+    "body": {
+     "triangles": 1028334,
+     "calls": 50,
+     "distance": 0.9,
+     "slope": 1.47,
+     "flat": 16.17,
+     "contrast": 55.55,
+     "colour": 31.63,
+     "range": 191.0
+    },
+    "room": {
+     "triangles": 1028334,
+     "calls": 50,
+     "distance": 1.26,
+     "slope": 1.49,
+     "flat": 14.5,
+     "contrast": 45.14,
+     "colour": 40.64,
+     "range": 158.0
+    },
+    "portrait": {
+     "triangles": 1028334,
+     "calls": 50,
+     "distance": 1.58,
+     "slope": 1.45,
+     "flat": 17.17,
+     "contrast": 67.39,
+     "colour": 42.06,
+     "range": 216.0
+    },
+    "shirt": {
+     "triangles": 1028334,
+     "calls": 50,
+     "distance": 1.18,
+     "slope": 1.27,
+     "flat": 31.5,
+     "contrast": 64.37,
+     "colour": 29.85,
+     "range": 183.0
+    },
+    "side": {
+     "triangles": 1028334,
+     "calls": 50,
+     "distance": 1.0,
+     "slope": 1.46,
+     "flat": 31.83,
+     "contrast": 51.88,
+     "colour": 28.87,
+     "range": 188.0
+    },
+    "sagittal": {
+     "triangles": 191030,
+     "calls": 59
+    },
+    "closeup": {
+     "triangles": 191030,
+     "calls": 59
+    },
+    "endoscopic": {
+     "triangles": 15904,
+     "calls": 1
+    },
+    "chest": {
+     "triangles": 661216,
+     "calls": 53
+    },
+    "transparent": {
+     "triangles": 783281,
+     "calls": 47
+    }
+   },
+   "geometry": {
+    "triangles": 1155948,
+    "parts": 123,
+    "drawn": 1028334,
+    "calls": 50
+   },
+   "download": 9.28,
+   "tests": {
+    "passed": 43,
+    "of": 43
+   },
+   "model": [
+    {
+     "name": "Tidal volume",
+     "value": 465.47,
+     "unit": "mL",
+     "range": [
+      400,
+      600
+     ],
+     "ref": "tidal",
+     "ok": true
+    },
+    {
+     "name": "Breathing rate",
+     "value": 13.72,
+     "unit": "per minute",
+     "range": [
+      12,
+      20
+     ],
+     "ref": "textbook",
+     "ok": true
+    },
+    {
+     "name": "Arterial CO₂",
+     "value": 40.7,
+     "unit": "mmHg",
+     "range": [
+      35,
+      45
+     ],
+     "ref": "textbook",
+     "ok": true
+    },
+    {
+     "name": "Oxygen saturation",
+     "value": 97.18,
+     "unit": "%",
+     "range": [
+      95,
+      100
+     ],
+     "ref": "textbook",
+     "ok": true
+    },
+    {
+     "name": "Diaphragm movement, quiet breathing",
+     "value": 14.12,
+     "unit": "mm",
+     "range": [
+      10,
+      25
+     ],
+     "ref": "boussuges",
+     "ok": true
+    },
+    {
+     "name": "Cheyne-Stokes cycle length",
+     "value": 60.75,
+     "unit": "s",
+     "range": [
+      45,
+      90
+     ],
+     "ref": "csrsp",
+     "ok": true
+    }
+   ],
+   "deviation": {
+    "Skull and jaw": 0.148,
+    "Cervical spine": 0.001,
+    "Ribs": 0.129,
+    "Lungs": 0.001,
+    "Diaphragm": 0.062,
+    "Tongue": 0.105,
+    "Epiglottis": 0.0,
+    "Larynx cartilages": 0.0,
+    "Heart": 0.04
+   },
+   "anatomy": [
+    {
+     "name": "Soft palate length",
+     "value": 43.5,
+     "mean": 38.0,
+     "sd": 2.6,
+     "ok": false
+    },
+    {
+     "name": "Soft palate thickness",
+     "value": 9.0,
+     "mean": 9.9,
+     "sd": 0.7,
+     "ok": true
+    },
+    {
+     "name": "Tongue length",
+     "value": 56.3,
+     "mean": 75.0,
+     "sd": 4.8,
+     "ok": false
+    },
+    {
+     "name": "Tongue width",
+     "value": 33.7,
+     "mean": 45.5,
+     "sd": 4.0,
+     "ok": false
+    },
+    {
+     "name": "Hyoid to hard palate",
+     "value": 50.1,
+     "mean": 65.0,
+     "sd": 7.6,
+     "ok": true
+    },
+    {
+     "name": "Hyoid to pharyngeal wall",
+     "value": 24.4,
+     "mean": 28.9,
+     "sd": 3.4,
+     "ok": true
+    },
+    {
+     "name": "Airway depth behind the palate",
+     "value": 10.0,
+     "mean": 8.6,
+     "sd": 2.0,
+     "ok": true
+    },
+    {
+     "name": "Airway depth at the uvula",
+     "value": 7.1,
+     "mean": 5.6,
+     "sd": 1.5,
+     "ok": true
+    },
+    {
+     "name": "Airway depth behind the tongue",
+     "value": 10.9,
+     "mean": 12.0,
+     "sd": 2.5,
+     "ok": true
+    },
+    {
+     "name": "Airway width behind the palate",
+     "value": 24.0,
+     "mean": 19.7,
+     "sd": 2.7,
+     "ok": true
+    },
+    {
+     "name": "Airway width at the uvula",
+     "value": 23.1,
+     "mean": 17.9,
+     "sd": 5.4,
+     "ok": true
+    },
+    {
+     "name": "Airway width behind the tongue",
+     "value": 24.6,
+     "mean": 22.1,
+     "sd": 7.5,
+     "ok": true
+    }
+   ]
+  }
+ ],
+ "photographs": {
+  "n": 500,
+  "distance": [
+   0.74,
+   1.0,
+   1.53
+  ],
+  "slope": [
+   0.88,
+   1.2,
+   1.46
+  ],
+  "flat": [
+   0.0,
+   5.25,
+   43.19
+  ],
+  "contrast": [
+   28.21,
+   49.7,
+   74.18
+  ],
+  "colour": [
+   17.34,
+   36.33,
+   71.32
+  ],
+  "range": [
+   112.9,
+   190.5,
+   236.0
+  ]
+ },
+ "views": [
+  [
+   "body",
+   "Sleeping body",
+   true
+  ],
+  [
+   "room",
+   "Bedside",
+   true
+  ],
+  [
+   "portrait",
+   "Face",
+   true
+  ],
+  [
+   "shirt",
+   "Clothing",
+   true
+  ],
+  [
+   "side",
+   "On the side",
+   true
+  ],
+  [
+   "sagittal",
+   "Head and neck cut",
+   false
+  ],
+  [
+   "closeup",
+   "Closed airway",
+   false
+  ],
+  [
+   "endoscopic",
+   "Endoscope",
+   false
+  ],
+  [
+   "chest",
+   "Chest",
+   false
+  ],
+  [
+   "transparent",
+   "Transparent body",
+   false
+  ]
+ ]
+}

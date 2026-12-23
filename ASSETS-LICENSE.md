@@ -10,4 +10,4 @@ Credit when you reuse them:
 
 Z-Anatomy also contains non-commercial models of the inner ear and the kidney. **None of those are used here.**
 
-Changes made: extraction, decimation, registration of the skin to the Z-Anatomy frame, removal of everything below the waist, closed eyelids, a re-posed (relaxed) soft palate, re-seated palatine tonsils, hand-modelled turbinates and phrenic nerves, clothing and bedding, ambient occlusion, and a composed midsagittal section. The scripts are in `pipeline/`.
+Changes made: extraction, decimation, registration of the skin to the Z-Anatomy frame, removal of everything below the waist, fusion of head, ears and closed eyelids into one surface, a re-posed (relaxed) soft palate, re-seated palatine tonsils, hand-modelled turbinates and phrenic nerves, clothing and bedding from a cloth simulation, ambient occlusion, and a composed midsagittal section. The scripts are in `pipeline/`.
