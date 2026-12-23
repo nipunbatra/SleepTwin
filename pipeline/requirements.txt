@@ -1,0 +1,10 @@
+bpy>=5.1
+numpy
+scipy
+trimesh
+shapely
+triangle
+embreex
+fast-simplification
+rtree
+networkx

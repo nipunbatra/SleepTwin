@@ -1,0 +1,17 @@
+/** Minimal EDF+C writer: ASCII header, 16-bit little-endian samples, one TAL annotation channel. */
+export interface EdfSignal { label: string; unit: string; fs: number; data: Float32Array | number[]; min?: number; max?: number; prefilter?: string; transducer?: string }
+export interface EdfAnnotation { onset: number; duration: number; text: string }
+const pad = (s: string, n: number) => { const a = s.replace(/[^\x20-\x7e]/g, '?').slice(0, n); return a + ' '.repeat(n - a.length); };
+/** Plain decimal text that fits the field. EDF readers reject exponents. */
+const num = (v: number, n: number) => { for (let d = 5; d >= 0; d--) { let s = v.toFixed(d); if (d) s = s.replace(/\.?0+$/, ''); if (s === '-0') s = '0'; if (s.length <= n) return pad(s, n); } return pad(String(Math.round(v)).slice(0, n), n); };
+export function writeEdf(sig: EdfSignal[], ann: EdfAnnotation[], meta: { recording: string; start?: Date }): Uint8Array {
+  const recs = Math.ceil(Math.max(...sig.map(s => s.data.length / s.fs))), d = meta.start ?? new Date(Date.UTC(2000, 0, 1, 22, 0, 0)), p2 = (x: number) => String(x).padStart(2, '0'), mon = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC'];
+  const per: string[] = new Array(recs).fill(''); for (const a of ann) { const r = Math.max(0, Math.min(recs - 1, Math.floor(a.onset))); per[r] += `+${a.onset.toFixed(3)}\x15${a.duration.toFixed(3)}\x14${a.text.replace(/[^\x20-\x7e]/g, '?')}\x14\x00`; }
+  const enc = new TextEncoder(), tal = per.map((t, r) => enc.encode(`+${r}\x14\x14\x00${t}`)), annS = Math.max(30, Math.ceil(Math.max(...tal.map(t => t.length)) / 2) + 1), ns = sig.length + 1;
+  const rng = sig.map(s => { let lo = s.min ?? Infinity, hi = s.max ?? -Infinity; if (s.min === undefined || s.max === undefined) for (const v of s.data as Float32Array) if (Number.isFinite(v)) { if (v < lo) lo = v; if (v > hi) hi = v; } if (!Number.isFinite(lo)) { lo = -1; hi = 1; } if (hi - lo < 1e-6) hi = lo + 1; const l = +num(lo, 8), h = +num(hi, 8); return [l, h > l ? h : l + 1]; });
+  let h = pad('0', 8) + pad('X X X Synthetic_simulation', 80) + pad(`Startdate ${p2(d.getUTCDate())}-${mon[d.getUTCMonth()]}-${d.getUTCFullYear()} X X ${meta.recording.replace(/\s+/g, '_')}`, 80) + `${p2(d.getUTCDate())}.${p2(d.getUTCMonth() + 1)}.${p2(d.getUTCFullYear() % 100)}` + `${p2(d.getUTCHours())}.${p2(d.getUTCMinutes())}.${p2(d.getUTCSeconds())}` + pad(String(256 * (ns + 1)), 8) + pad('EDF+C', 44) + pad(String(recs), 8) + pad('1', 8) + pad(String(ns), 4);
+  const f = (g: (s: EdfSignal, i: number) => string, a: string, w: number) => { h += sig.map((s, i) => pad(g(s, i), w)).join('') + pad(a, w); };
+  f(s => s.label, 'EDF Annotations', 16); f(s => s.transducer ?? 'Synthetic', '', 80); f(s => s.unit, '', 8); f((_, i) => num(rng[i][0], 8), '-1', 8); f((_, i) => num(rng[i][1], 8), '1', 8); f(() => '-32768', '-32768', 8); f(() => '32767', '32767', 8); f(s => s.prefilter ?? '', '', 80); f(s => String(s.fs), String(annS), 8); f(() => '', '', 32);
+  const recB = (sig.reduce((a, s) => a + s.fs, 0) + annS) * 2, out = new Uint8Array(h.length + recs * recB), dv = new DataView(out.buffer); out.set(enc.encode(h)); let o = h.length;
+  for (let r = 0; r < recs; r++) { sig.forEach((s, i) => { const [lo, hi] = rng[i]; for (let k = 0; k < s.fs; k++) { let v = (s.data as Float32Array)[r * s.fs + k]; if (!Number.isFinite(v)) v = lo; dv.setInt16(o, Math.max(-32768, Math.min(32767, Math.round((v - lo) / (hi - lo) * 65535 - 32768))), true); o += 2; } }); out.set(tal[r], o); o += annS * 2; } return out;
+}
