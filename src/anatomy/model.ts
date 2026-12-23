@@ -1,4 +1,5 @@
 import * as THREE from 'three';
+import pkg from '../../package.json';
 import { GLTFLoader } from 'three/examples/jsm/loaders/GLTFLoader.js';
 import { AirwayShape, Lumen, LumenData, NZ, OPEN } from './airwayGeometry';
 import { depthMaterial, sectionMaterial, tissueMaterial, TissueOpts, U } from './materials';
@@ -44,7 +45,7 @@ export class AnatomyModel {
   root = new THREE.Group(); parts = new Map<string, Part>(); lumen!: Lumen; lumenMesh!: THREE.Mesh; private lumenPos!: Float32Array; private stations: number[] = [];
   particles!: Particles; private A = new Float32Array(NZ * 4); private G = new Float32Array(NZ * 4); selected?: string;
   async load(base: string, onProgress: (f: number) => void) {
-    const [json, glb] = await Promise.all([fetch(base + 'anatomy.json').then(r => r.json()), loadModel(base, onProgress)]);
+    const [json, glb] = await Promise.all([fetchJson(base + 'anatomy.json'), loadModel(base, onProgress)]);
     this.lumen = new Lumen(json.lumen as LumenData); this.lumen.tables(OPEN, this.A, this.G); for (let i = 0; i < NZ; i++) U.uAG.value[i].fromArray(this.G, i * 4);
     const g = await new GLTFLoader().setMeshoptDecoder(MeshoptDecoder).parseAsync(glb, ''); const metas = new Map<string, PartMeta>((json.parts as PartMeta[]).map(p => [p.id, p])); const v = new V3();
     const meshes: THREE.Mesh[] = []; g.scene.updateMatrixWorld(true); g.scene.traverse(o => { if ((o as THREE.Mesh).isMesh) meshes.push(o as THREE.Mesh); });
@@ -105,9 +106,11 @@ export class AnatomyModel {
   }
   select(id?: string) { for (const p of this.parts.values()) p.mat.userData.u.uSel.value = 0; this.selected = id; if (id) { const q = this.parts.get(id); if (q) q.mat.userData.u.uSel.value = 1; } }
 }
+/** The version in the address keeps browsers from pairing new code with a cached older model. */
+const TAG = '?v=' + pkg.version, fetchJson = async (u: string) => { for (const a of [u + TAG, u]) { try { const r = await fetch(a); if (r.ok) return await r.json(); } catch { /* next address */ } } throw new Error(u); };
 /** Some hosts do not serve .glb files. There, a base64 copy in anatomy.b64.json (made by scripts/encode-model.mjs) is used. */
 async function loadModel(base: string, on: (f: number) => void): Promise<ArrayBuffer> {
-  try { return await fetchBytes(base + 'anatomy.glb', on); } catch { /* try the text copy */ }
+  try { return await fetchBytes(base + 'anatomy.glb' + TAG, on); } catch { /* try the text copy */ }
   const t = new TextDecoder().decode(await fetchBytes(base + 'anatomy.b64.json', on, 12_400_000)), b = atob(JSON.parse(t).gz), o = new Uint8Array(b.length); for (let i = 0; i < b.length; i++) o[i] = b.charCodeAt(i); return new Response(new Blob([o]).stream().pipeThrough(new DecompressionStream('gzip'))).arrayBuffer();
 }
 async function fetchBytes(url: string, on: (f: number) => void, size = 8_700_000): Promise<ArrayBuffer> {
